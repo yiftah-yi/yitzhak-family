@@ -756,8 +756,12 @@ function render() {
   var heroEls = document.querySelectorAll('.hero');
   var totalDaysHero = daysInMonth(curMonth);
   var dailyAllocHero = totalDaysHero > 0 ? cc.alloc / totalDaysHero : 0;
-  var leftDaysWeekHero = daysLeftWeek(); // ימים שנשארו בשבוע הנוכחי
-  var expectedWeekly = dailyAllocHero * leftDaysWeekHero; // כמה צריך שיהיה נשאר לשבוע אם בקצב תקין
+  var leftDaysWeekHero = daysLeftWeek(); // ימים שנשארו בשבוע הנוכחי (לפי יום בשבוע בלבד)
+  // אם נשארו לחודש פחות ימים מאשר לשבוע (למשל יום ראשון, אבל רק יומיים נשארו
+  // לחודש) — אין טעם להשוות כאילו שבוע שלם נותר. מצמצמים את "השבוע הצפוי"
+  // לכל היותר לימים שבאמת נשארו בחודש, אותו עיקרון כמו בחישוב weeklyLeft עצמו.
+  var effectiveWeekDaysHero = Math.min(leftDaysWeekHero, daysLeft());
+  var expectedWeekly = dailyAllocHero * effectiveWeekDaysHero; // כמה צריך שיהיה נשאר אם בקצב תקין
   var actualWeekly = cc.weeklyLeft; // כמה באמת נשאר לשבוע
   var paceRatio = expectedWeekly > 0 ? actualWeekly / expectedWeekly : 1;
   var heroBg;
