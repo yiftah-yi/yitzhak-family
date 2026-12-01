@@ -1362,9 +1362,12 @@ function finishNewMonthCopy(srcState) {
   var prev = JSON.parse(JSON.stringify(srcState));
   // כל ההכנסות הקבועות (משכורות, ביטוח לאומי וכו') עוברות כמו שהן לחודש החדש —
   // חוץ מהשורה "הכנסות עסק נעה (מחודש קודם)", שהיא תמיד ייחודית לחודש (הסכום
-  // תלוי ב-nextMonth של החודש שעבר) ונבנית מחדש למטה, לא מועתקת כמו שהיא.
+  // תלוי ב-nextMonth של החודש שעבר) ונבנית מחדש למטה, לא מועתקת כמו שהיא,
+  // וחוץ משורות "מימוש הקצאה: ..." — אלו הכנסות חד-פעמיות של החודש שחלף (בדיוק
+  // כמו state.realizedAllocations עצמו, שגם הוא לא מועתק), לא הכנסה קבועה.
   var carriedIncome = (prev.income||[]).filter(function(inc) {
-    return inc.name !== 'הכנסות עסק נעה (מחודש קודם)';
+    return inc.name !== 'הכנסות עסק נעה (מחודש קודם)' &&
+      inc.name.indexOf('מימוש הקצאה: ') !== 0;
   });
   var ns = {
     income: carriedIncome.concat(
